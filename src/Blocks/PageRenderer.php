@@ -64,7 +64,7 @@ class PageRenderer
 
         foreach (is_array($built['holes'] ?? null) ? $built['holes'] : [] as $marker => $hole) {
             $filled[$marker] = is_array($hole['block'] ?? null)
-                ? implode('', $this->renderBlocks([$hole['block']], $page, $hole['parentIsDark'] ?? null, $hole['parentHeadingDecoration'] ?? null))
+                ? implode('', $this->renderBlocks([$hole['block']], $page, $hole['parentIsDark'] ?? null, $hole['parentHeadingDecoration'] ?? null, firstIndex: (int) ($hole['index'] ?? 0)))
                 : '';
         }
 
@@ -92,12 +92,13 @@ class PageRenderer
      * @param  bool  $marksNodes  for the visual builder's canvas: blocks, rows and columns carry data-sb-node and data-sb-uid
      * @param  int|null  $onlyIndex  only the block in this position (as it would render on the page), for the canvas to
      *                               swap in one changed block
-     * @param  array<string, array{block: array<string, mixed>, parentIsDark: ?bool, parentHeadingDecoration: ?string}>|null  $holes
-     *                                                                                                                                an array to collect blocks that can't be cached (PageBlock::isCacheable()): each is left as a marker,
-     *                                                                                                                                and recorded to render on every request (TemplateRenderer), so everything around it can be cached
+     * @param  array<string, array{block: array<string, mixed>, parentIsDark: ?bool, parentHeadingDecoration: ?string, index: int}>|null  $holes
+     *                                                                                                                                            an array to collect blocks that can't be cached (PageBlock::isCacheable()): each is left as a marker,
+     *                                                                                                                                            and recorded to render on every request (TemplateRenderer), so everything around it can be cached
+     * @param  int  $firstIndex  where the first of $blocks is among its page's blocks, for a hole drawn on its own
      * @return array<int, string>
      */
-    public function renderBlocks(array $blocks, Page $page, ?bool $parentIsDark = null, ?string $parentHeadingDecoration = null, bool $marksNodes = false, ?int $onlyIndex = null, ?array &$holes = null): array
+    public function renderBlocks(array $blocks, Page $page, ?bool $parentIsDark = null, ?string $parentHeadingDecoration = null, bool $marksNodes = false, ?int $onlyIndex = null, ?array &$holes = null, int $firstIndex = 0): array
     {
         $rendered = [];
         $isNested = $parentIsDark !== null;
@@ -124,7 +125,7 @@ class PageRenderer
 
             if ($holes !== null && (! $blockClass::isCacheable($block['data']) || $isConditional || $hasPerRequestContent)) {
                 $marker = '<!--sb-hole:'.Str::random(20).'-->';
-                $holes[$marker] = ['block' => $block, 'parentIsDark' => $parentIsDark, 'parentHeadingDecoration' => $parentHeadingDecoration];
+                $holes[$marker] = ['block' => $block, 'parentIsDark' => $parentIsDark, 'parentHeadingDecoration' => $parentHeadingDecoration, 'index' => $index];
                 $rendered[] = $marker;
 
                 continue;
@@ -212,7 +213,7 @@ class PageRenderer
                     'appearance' => $appearance,
                     'page' => $page,
                     // Only the page's first top-level block can hold its h1 (a Banner); blocks in a Section never do.
-                    'index' => $isNested ? $index + 1 : $index,
+                    'index' => $firstIndex + ($isNested ? $index + 1 : $index),
                     'marksNodes' => $marksNodes,
                     'uid' => is_string($block['uid'] ?? null) ? $block['uid'] : null,
                     // Typography, spacing, borders and effects (data.design), on blocks with the Appearance wrapper.

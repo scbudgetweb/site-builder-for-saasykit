@@ -82,6 +82,9 @@ class PageRoutingTest extends PageTestCase
         $this->get($page->previewUrl())
             ->assertOk()
             ->assertSee('Preview of a draft page')
+            // At the bottom, with room for it, so the header and first section sit as on the published page.
+            ->assertSee('class="fixed inset-x-0 bottom-0 ', false)
+            ->assertSee('body { padding-bottom: 6rem; }', false)
             ->assertSee('noindex, nofollow', false)
             ->assertHeader('Cache-Control', 'no-store, private');
 
@@ -144,5 +147,12 @@ class PageRoutingTest extends PageTestCase
         $this->assertContains('blog', $reserved);
         $this->assertContains('site-builder', $reserved);
         $this->assertNotContains('', $reserved);
+    }
+
+    public function test_a_published_page_has_no_preview_bar(): void
+    {
+        $this->page();
+
+        $this->get('/about-us')->assertOk()->assertDontSee('data-sb-preview-bar', false)->assertDontSee('body { padding-bottom', false);
     }
 }

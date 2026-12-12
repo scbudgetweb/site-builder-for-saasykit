@@ -56,6 +56,8 @@ class BrandingStyleTest extends TestCase
         $this->assertSame('2', $style->buttonSlot('auto', true));
         $this->assertSame('3', $style->buttonSlot('outline', false));
         $this->assertSame('4', $style->buttonSlot('4', false));
+        $this->assertSame('4', $style->buttonSlot(4, false), 'A select can save its numeric keys as integers.');
+        $this->assertSame('1', $style->buttonSlot(9, false), 'Not a style: automatic.');
 
         $this->app->make(Branding::class)->save([BrandingStyle::BUTTON_ON_DARK => '4']);
         $this->assertSame('4', $this->app->make(BrandingStyle::class)->buttonSlot('auto', true));

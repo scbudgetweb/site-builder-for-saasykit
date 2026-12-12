@@ -3,10 +3,17 @@
     that applies to it is the page's body; without one (or if it fails), the heading and share links in the inner
     banner, then the posts.
 --}}
-@php($blogTemplate = app(\ScBudgetWeb\SiteBuilder\Blog\Blog::class)->renderArchive(null))
+@php
+    $blog = app(\ScBudgetWeb\SiteBuilder\Blog\Blog::class);
+    $blogTemplate = $blog->renderArchive(null);
+    $blogDescription = $blog->metaDescription();
+@endphp
 
 <x-layouts.app>
-    <x-slot name="title">{{ __('Blog') }}</x-slot>
+    <x-slot name="title">{{ $blog->metaTitle() }}</x-slot>
+    @if ($blogDescription !== null)
+        <x-slot name="description">{{ $blogDescription }}</x-slot>
+    @endif
 
     @if ($blogTemplate !== null)
         {{ $blogTemplate }}

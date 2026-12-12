@@ -4,13 +4,19 @@ namespace ScBudgetWeb\SiteBuilder\Tests;
 
 use Filament\Facades\Filament;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
 use ScBudgetWeb\SiteBuilder\Blocks\BlockRegistry;
 use ScBudgetWeb\SiteBuilder\Blog\Blog;
 use ScBudgetWeb\SiteBuilder\Filament\Resources\Templates\Pages\CreateTemplate;
+use ScBudgetWeb\SiteBuilder\Filament\Resources\Templates\Pages\EditTemplate;
 use ScBudgetWeb\SiteBuilder\Filament\Resources\Templates\Pages\TemplateVisualEditor;
 use ScBudgetWeb\SiteBuilder\Filament\Resources\Templates\Schemas\TemplateForm;
+use ScBudgetWeb\SiteBuilder\Models\Page;
 use ScBudgetWeb\SiteBuilder\Models\Template;
+use ScBudgetWeb\SiteBuilder\Pages\PageImport;
+use ScBudgetWeb\SiteBuilder\SiteBuilderServiceProvider;
+use ScBudgetWeb\SiteBuilder\Templates\HeaderBehaviour;
 use ScBudgetWeb\SiteBuilder\Templates\Templates;
 
 /**
@@ -208,5 +214,124 @@ class BlogArchiveTemplateTest extends BlogTestCase
         $this->assertStringContainsString('<h1 class="sb-h1 section-heading">Blog</h1>', $html);
         $this->assertStringContainsString('Summer fair', $html);
         $this->assertStringContainsString('data-sb-node="block"', $html);
+    }
+
+    public function test_a_banner_that_starts_a_blog_template_opens_the_page(): void
+    {
+        $this->template(['blocks' => [
+            self::block('banner', ['heading' => 'News from the hall']),
+            self::block('banner', ['heading' => 'Book a room']),
+            self::block('post_list'),
+        ]]);
+        $post = $this->blogPost();
+
+        foreach (['drawn', 'cached'] as $time) {
+            request()->attributes->remove(HeaderBehaviour::OPENING_BANNER_ATTRIBUTE);
+            $html = (string) app(Blog::class)->renderArchive();
+
+            $this->assertSame(1, substr_count($html, 'class="sb-header-space"'), "Only the first leaves room for the header ({$time}).");
+            $this->assertTrue(HeaderBehaviour::pageOpensWithBanner(), "So a see-through header sits over it ({$time}).");
+        }
+
+        // A banner with the post's own title is drawn on each request, wherever it is.
+        $this->blogTemplate(Templates::BLOG_POST, ['blocks' => [
+            self::block('banner', ['heading' => '{{ page_title }}']),
+            self::block('banner', ['heading' => 'More than {{ page_title }}']),
+        ]]);
+
+        foreach (['drawn', 'cached'] as $time) {
+            request()->attributes->remove(HeaderBehaviour::OPENING_BANNER_ATTRIBUTE);
+            $html = (string) app(Blog::class)->renderPost($post);
+
+            $this->assertSame(1, substr_count($html, 'class="sb-header-space"'), $time);
+            $this->assertSame(1, substr_count($html, '<h1'), 'Only the first is the page\'s main heading.');
+            $this->assertStringContainsString('More than New kitchen opens', $html);
+            $this->assertTrue(HeaderBehaviour::pageOpensWithBanner(), $time);
+        }
+    }
+
+    public function test_a_template_that_starts_with_anything_else_leaves_the_header_as_normal(): void
+    {
+        $this->template(['blocks' => [self::block('archive_title'), self::block('banner', ['heading' => 'Book a room'])]]);
+
+        foreach (['drawn', 'cached'] as $time) {
+            $this->assertStringNotContainsString('sb-header-space', (string) app(Blog::class)->renderArchive(), $time);
+            $this->assertFalse(HeaderBehaviour::pageOpensWithBanner(), $time);
+        }
+    }
+
+    public function test_the_blogs_page_title_and_description_come_from_its_template(): void
+    {
+        $blog = app(Blog::class)->showArchive();
+        $this->assertSame('Blog', $blog->metaTitle(), 'No template.');
+        $this->assertNull($blog->metaDescription());
+
+        $template = $this->template();
+        $this->assertSame('Blog', $blog->metaTitle(), 'A blank title.');
+
+        $template->update(['blocks' => [self::block('section', ['rows' => [['layout' => 'stacked', 'blocks' => [self::block('archive_title', ['blog_title' => 'News'])]]]])]]);
+        $this->assertSame('News', $blog->metaTitle(), 'Its Archive title block\'s, wherever it is.');
+
+        $template->update(['settings' => ['meta_title' => 'News from the hall', 'meta_description' => 'What\'s on at the hall.']]);
+        $this->assertSame('News from the hall', $blog->metaTitle());
+        $this->assertSame('What\'s on at the hall.', $blog->metaDescription());
+
+        $blog->showArchive($this->events->id, 'Events');
+        $this->assertSame('Events', $blog->metaTitle(), 'A category has its own name.');
+        $this->assertNull($blog->metaDescription());
+    }
+
+    public function test_the_blogs_page_uses_them(): void
+    {
+        $this->template(['settings' => ['meta_title' => 'News from the hall', 'meta_description' => 'What\'s on at the hall.']]);
+
+        // The theme's view, in the stand-in layout, without SaaSykit's own components (the standard view's).
+        $view = (string) file_get_contents(SiteBuilderServiceProvider::themePath().'/blog/all.blade.php');
+        $html = Blade::render((string) preg_replace('/<x-(link|blog)\..*?\/>/', '', $view), ['posts' => collect()]);
+
+        $this->assertStringContainsString('<title>News from the hall</title>', $html);
+        $this->assertStringContainsString('<meta name="description" content="What&#039;s on at the hall.">', $html);
+    }
+
+    public function test_the_template_form_saves_the_blogs_title_and_description(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->user());
+
+        Livewire::test(CreateTemplate::class)
+            ->fillForm(['name' => 'News', 'type' => Templates::BLOG_ARCHIVE, 'applies_to' => Template::EVERYWHERE, 'settings' => ['meta_title' => 'News', 'meta_description' => 'What we are up to.']])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $template = Template::query()->sole();
+        $this->assertEquals(['meta_title' => 'News', 'meta_description' => 'What we are up to.'], $template->settings);
+
+        Livewire::test(EditTemplate::class, ['record' => $template->getRouteKey()])
+            ->assertSchemaStateSet(['settings.meta_title' => 'News'])
+            ->fillForm(['settings' => ['meta_description' => 'The latest.']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertEquals(['meta_title' => 'News', 'meta_description' => 'The latest.'], $template->fresh()->settings);
+    }
+
+    public function test_a_tick_list_left_out_of_an_imported_page_gets_its_default_and_an_empty_one_stays_empty(): void
+    {
+        $shown = function (array $data): array {
+            $block = ['type' => 'latest_posts', 'data' => $data];
+            $result = app(PageImport::class)->import(['title' => 'Village Hall', 'slug' => 'village-hall', 'blocks' => [
+                $block,
+                ['type' => 'section', 'data' => ['rows' => [['layout' => 'stacked', 'columns' => [['blocks' => [$block]]]]]]],
+            ]], update: true);
+            $this->assertSame([], $result->errors);
+
+            $blocks = Page::query()->where('slug', 'village-hall')->sole()->blockList();
+            $this->assertSame($blocks[0]['data']['show'], $blocks[1]['data']['rows'][0]['columns'][0]['blocks'][0]['data']['show'], 'The same in a Section.');
+
+            return $blocks[0]['data']['show'];
+        };
+
+        $this->assertSame(['image', 'date', 'category', 'excerpt'], $shown(['count' => 3]), 'As in the editor.');
+        $this->assertSame([], $shown(['count' => 3, 'show' => []]));
+        $this->assertSame(['date'], $shown(['count' => 3, 'show' => ['date']]));
     }
 }

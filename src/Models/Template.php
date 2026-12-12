@@ -19,7 +19,7 @@ use ScBudgetWeb\SiteBuilder\Templates\Templates;
  * @property string $applies_to
  * @property array<int, int>|null $page_ids
  * @property array<int, int>|null $category_ids
- * @property array<string, mixed>|null $settings for a header, how it behaves as the page scrolls (HeaderBehaviour)
+ * @property array<string, mixed>|null $settings for a header, how it behaves as the page scrolls (HeaderBehaviour); for a Blog archive, the blog's meta_title and meta_description
  * @property array<int|string, mixed>|null $blocks
  * @property Carbon|null $updated_at
  */

@@ -35,7 +35,15 @@
             </style>
         @endpush
     @elseif ($isPreview ?? false)
-        <div class="sticky top-0 z-40 border-b border-amber-200 bg-amber-100 text-sm text-amber-900" role="status">
+        {{-- At the bottom of the screen, so the header and first section sit exactly as on the published page. The page ends with room for it (it wraps onto more lines on phones). --}}
+        @push('head')
+            <style>
+                body { padding-bottom: 6rem; }
+                .sb-back-to-top { bottom: 7rem; }
+                @media (min-width: 48rem) { body { padding-bottom: 3rem; } .sb-back-to-top { bottom: 4rem; } }
+            </style>
+        @endpush
+        <div class="fixed inset-x-0 bottom-0 z-40 border-t border-amber-200 bg-amber-100 text-sm text-amber-900" role="status" data-sb-preview-bar>
             <p class="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
                 @if (isset($revision))
                     {{ __('Preview of an earlier version of this page, saved :date. It isn\'t live: restore it in the editor to use it.', ['date' => $revision->created_at?->translatedFormat('j M Y, H:i')]) }}

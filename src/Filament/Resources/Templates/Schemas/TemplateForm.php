@@ -4,6 +4,7 @@ namespace ScBudgetWeb\SiteBuilder\Filament\Resources\Templates\Schemas;
 
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ViewField;
@@ -130,6 +131,22 @@ class TemplateForm
                         Group::make(HeaderBehaviour::fields(forTemplate: true))
                             ->statePath('settings')
                             ->columns(['default' => 1, 'md' => 2]),
+                    ]),
+                Section::make(__('Search results'))
+                    ->description(__('How the blog\'s own page shows in search results and the browser\'s tab. A category\'s page uses the category\'s name.'))
+                    ->visible(fn (Get $get): bool => $get('type') === Templates::BLOG_ARCHIVE && $get('applies_to') !== Template::ONLY)
+                    ->schema([
+                        Group::make([
+                            TextInput::make('meta_title')
+                                ->label(__('Title'))
+                                ->helperText(__('Blank: the Archive title block\'s title, or "Blog".'))
+                                ->maxLength(150),
+                            Textarea::make('meta_description')
+                                ->label(__('Description'))
+                                ->helperText(__('A sentence or two about the blog, up to about 160 characters.'))
+                                ->rows(2)
+                                ->maxLength(300),
+                        ])->statePath('settings'),
                     ]),
                 app(BlockRegistry::class)->editor(Builder::make('blocks'))
                     ->label(__('Blocks'))

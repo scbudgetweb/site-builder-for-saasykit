@@ -51,7 +51,7 @@ class RenderCache
      */
     public static function templateKey(int $id, int $updatedAt): string
     {
-        return implode('.', ['site-builder.template-html', self::version(), $id, $updatedAt, app()->getLocale()]);
+        return implode('.', ['site-builder.template-html-2', self::version(), $id, $updatedAt, app()->getLocale()]);
     }
 
     /**

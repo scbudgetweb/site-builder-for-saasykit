@@ -210,4 +210,47 @@ class ItemsDesignTest extends PageTestCase
         $this->expectException(InvalidArgumentException::class);
         ItemParts::make('Cards')->text('subtitle', 'Subtitle');
     }
+
+    public function test_features_can_be_one_column_and_three_sit_in_a_row_from_tablets_up(): void
+    {
+        $grid = function (int $columns, int $count): string {
+            $items = array_map(fn (int $number): array => ['title' => "Feature {$number}"], range(1, $count));
+            $this->page(['slug' => "features-{$columns}-{$count}", 'blocks' => [self::block('features', ['columns' => $columns, 'items' => $items])]]);
+            preg_match('/<div class="sb-items ([^"]*)"/', (string) $this->get("/features-{$columns}-{$count}")->assertSuccessful()->getContent(), $matches);
+
+            return $matches[1] ?? '';
+        };
+
+        $this->assertSame('grid gap-6', $grid(1, 4));
+        $this->assertSame('grid gap-6 md:grid-cols-3', $grid(3, 3));
+        $this->assertSame('grid gap-6 sm:grid-cols-2 lg:grid-cols-3', $grid(3, 4), 'As before.');
+        $this->assertSame('grid gap-6 sm:grid-cols-2 lg:grid-cols-2', $grid(2, 3));
+        $this->assertSame('grid gap-6 sm:grid-cols-2 lg:grid-cols-4', $grid(4, 3));
+    }
+
+    public function test_a_features_links_have_a_style_of_their_own(): void
+    {
+        $this->page(['blocks' => [self::block('features', [
+            'items' => [['title' => 'Main hall', 'link_url' => '/hall']],
+            'design' => ['items' => ['meta' => ['colour' => '#0b1f44']]],
+        ])]]);
+
+        $html = (string) $this->get('/about-us')->assertSuccessful()->getContent();
+
+        $this->assertStringContainsString('--sb-imtc: #0b1f44;', $html);
+        $this->assertMatchesRegularExpression('/<a href="\/hall" class="sb-item-meta [^"]*text-primary-600/', $html);
+    }
+
+    public function test_a_stat_can_have_a_description(): void
+    {
+        $this->page(['blocks' => [self::block('stats', ['items' => [
+            ['source' => 'custom', 'value' => 120, 'label' => 'Halls', 'text' => 'Across <the> county.'],
+            ['source' => 'custom', 'value' => 5, 'label' => 'Rooms', 'text' => ' '],
+        ]])]]);
+
+        $html = (string) $this->get('/about-us')->assertSuccessful()->getContent();
+
+        $this->assertMatchesRegularExpression('/<dd class="sb-item-text [^"]*">Across &lt;the&gt; county\.<\/dd>/', $html);
+        $this->assertSame(1, substr_count($html, 'class="sb-item-text '), 'Nothing for a blank one.');
+    }
 }

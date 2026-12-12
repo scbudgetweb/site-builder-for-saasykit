@@ -332,7 +332,8 @@ abstract class PageBlock
         return [
             // Not saved: only gives the admin preview card the block's name. First in the panel, so it also fills in each
             // toggle that's on as standard where the block has no value (just added, or saved before the toggle was):
-            // Filament's Toggle reads a blank as off, so the panel would show it off and save it off.
+            // Filament's Toggle reads a blank as off, so the panel would show it off and save it off. The same goes for a
+            // tick list with ticks as standard, left out of an imported page: a blank one is saved with none.
             Hidden::make('preview_label')
                 ->afterStateHydrated(function (Hidden $component, Set $set) use ($isNested): void {
                     $component->state(static::label());
@@ -340,8 +341,10 @@ abstract class PageBlock
                     $raw = $component->getContainer()->getRawState();
 
                     foreach (static::fieldDefaults($isNested) as $key => $default) {
-                        if ($default === true && data_get($raw, $key) === null) {
-                            $set($key, true);
+                        $isTicked = is_array($default) && $default !== [] && array_is_list($default) && array_filter($default, is_string(...)) === $default;
+
+                        if (($default === true || $isTicked) && data_get($raw, $key) === null) {
+                            $set($key, $default);
                         }
                     }
                 })
@@ -1350,6 +1353,7 @@ abstract class PageBlock
             $backgroundHex !== null => Colour::isReadableTextOn('#ffffff', $backgroundHex) ? '#ffffff' : '#111827',
             default => $isDark ? '#ffffff' : '#111827',
         };
+        $savedStyle = $button['style'] ?? null;
         $width = self::BUTTON_WIDTHS[static::pick($button['width'] ?? null, self::BUTTON_WIDTHS, 'auto')][1];
 
         $style = '';
@@ -1371,7 +1375,7 @@ abstract class PageBlock
         return [
             'class' => implode(' ', array_filter([
                 'site-button',
-                $isCustom ? '' : 'site-button-'.app(BrandingStyle::class)->buttonSlot(is_string($button['style'] ?? null) ? $button['style'] : null, $isDark),
+                $isCustom ? '' : 'site-button-'.app(BrandingStyle::class)->buttonSlot(is_string($savedStyle) || is_int($savedStyle) ? $savedStyle : null, $isDark),
                 $width,
             ])),
             'style' => trim($style),

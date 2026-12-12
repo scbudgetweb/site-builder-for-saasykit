@@ -65,7 +65,7 @@ class ArchiveTitleBlock extends PageBlock
             Grid::make(['default' => 1, 'sm' => 2])->schema([
                 TextInput::make('blog_title')
                     ->label(__('The blog\'s title'))
-                    ->hintIcon(self::HELP_ICON, __('Shown on the blog\'s own page. A category\'s page shows the category\'s name.'))
+                    ->hintIcon(self::HELP_ICON, __('Shown on the blog\'s own page, and as its title in the browser and search results unless the template\'s settings have another. A category\'s page shows the category\'s name.'))
                     ->placeholder(__('Blog'))
                     ->maxLength(150),
                 Select::make('level')
@@ -116,6 +116,39 @@ class ArchiveTitleBlock extends PageBlock
             'level' => static::pick($data['level'] ?? null, HeadingBlock::LEVELS, 'h1'),
             'align' => static::pick($data['align'] ?? null, HeadingBlock::ALIGNMENTS, 'center'),
         ];
+    }
+
+    /**
+     * The blog's title in the first Archive title of these blocks (or of a Section's), for the page's title in the
+     * browser. Null when there's none or it's blank.
+     *
+     * @param  array<int|string, mixed>  $blocks
+     */
+    public static function blogTitleIn(array $blocks): ?string
+    {
+        foreach ($blocks as $block) {
+            if (! is_array($block) || ! is_array($block['data'] ?? null)) {
+                continue;
+            }
+
+            $title = $block['data']['blog_title'] ?? null;
+
+            if (($block['type'] ?? null) === self::name() && is_string($title) && trim($title) !== '') {
+                return trim($title);
+            }
+
+            if (($block['type'] ?? null) === SectionBlock::NAME) {
+                foreach (SectionBlock::rows($block['data']) as $row) {
+                    foreach ($row['columns'] as $column) {
+                        if (($found = self::blogTitleIn($column['blocks'])) !== null) {
+                            return $found;
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     protected static function itemLabel(array $state): string

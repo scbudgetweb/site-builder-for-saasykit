@@ -13,6 +13,9 @@ use ScBudgetWeb\SiteBuilder\Blocks\PageBlock;
 
 class FeaturesBlock extends PageBlock
 {
+    /** One is a plain list, e.g. of points beside a photo. */
+    public const COLUMNS = [1, 2, 3, 4];
+
     public static function name(): string
     {
         return 'features';
@@ -73,7 +76,7 @@ class FeaturesBlock extends PageBlock
     protected static function layoutFields(): array
     {
         return [
-            static::columnsSelect(3),
+            static::columnsSelect(3, self::COLUMNS),
         ];
     }
 
@@ -82,6 +85,7 @@ class FeaturesBlock extends PageBlock
         return ItemParts::make(__('Cards'))
             ->icon(__('Icons'))
             ->text('title', __('Title text'))
-            ->text('text', __('Card text'));
+            ->text('text', __('Card text'))
+            ->text('meta', __('Link text'));
     }
 }

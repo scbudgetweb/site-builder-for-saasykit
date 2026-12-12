@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.7.5 - 2026-12-12
+
+**Upgrading:** run `npm run build`. If your app overrides `blocks/features`, `blocks/stats`, `pages/show` or `blog/all` (theme), compare them with the package's. Three features in three columns now sit in one row on tablets; other pages look the same. Pages imported before with a tick list left out keep the empty list they were saved with: tick what you want shown.
+
+### Added
+
+- Features: one column, for a plain list.
+- Features: the cards' links have their own style (Design › Items › Link text), e.g. a darker colour.
+- Stats: an optional description under each number's label.
+- Blog archive templates: a title and description for the blog's own page in search results.
+
+### Changed
+
+- The bar on a page's preview is at the bottom of the screen, so the header and first section sit as they do on the published page.
+- The blog's title in the browser follows the Archive title block, instead of always being "Blog".
+
+### Fixed
+
+- A button's Branding style was ignored when saved as a number (e.g. by `site-builder:page`), and showed as Automatic.
+- A see-through header sits over a Banner or Hero that starts a Blog post or Blog archive template.
+- A tick list left out of an imported page (e.g. what each Latest posts card shows) gets its default instead of nothing.
+- A second Banner or Hero with dynamic content or display conditions is no longer treated as the page's first.
+
 ## 1.7.4 - 2026-11-22
 
 **Upgrading:** run `npm run build`. If your app overrides `blocks/audio`, `components/layouts/app/footer` (theme) or the visual builder's view, compare them with the package's. Pages with a live block (a contact form, live figures, a video or map) are now cached around it, so only that block is drawn on each visit.

@@ -25,8 +25,12 @@ class CreateTemplate extends CreateRecord
 
         return [
             ...$data,
-            // Only a header has settings (how it behaves as the page scrolls).
-            'settings' => $type === 'header' ? HeaderBehaviour::clean($data['settings'] ?? []) : null,
+            // A header's settings are how it behaves as the page scrolls; a Blog archive's, its title and description.
+            'settings' => match ($type) {
+                'header' => HeaderBehaviour::clean($data['settings'] ?? []),
+                Templates::BLOG_ARCHIVE => $data['settings'] ?? null,
+                default => null,
+            },
             // A header or footer starts from the layout chosen; a blog template from its standard layout.
             'blocks' => TemplateLayouts::has($type) ? TemplateLayouts::blocks($type, $layout) : Templates::starterBlocks($type),
         ];

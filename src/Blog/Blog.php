@@ -84,6 +84,35 @@ class Blog
     }
 
     /**
+     * The archive page's title in the browser and search results: the category's name, or for the whole blog the one in
+     * its template's settings, then in its Archive title block, then "Blog".
+     */
+    public function metaTitle(): string
+    {
+        if ($this->categoryId() !== null) {
+            return $this->archiveTitle() ?? '';
+        }
+
+        $template = app(Templates::class)->for(Templates::BLOG_ARCHIVE);
+
+        return self::text($template['settings']['meta_title'] ?? null) ?? $template['blog_title'] ?? __('Blog');
+    }
+
+    /**
+     * The whole blog's description for search results, from its template's settings. Null when there's none, or on a
+     * category's page.
+     */
+    public function metaDescription(): ?string
+    {
+        return $this->categoryId() !== null ? null : self::text(app(Templates::class)->for(Templates::BLOG_ARCHIVE)['settings']['meta_description'] ?? null);
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    /**
      * The post being shown, or null (not a post's page).
      */
     public function post(): ?BlogPost

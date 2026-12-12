@@ -25,6 +25,9 @@
                 >{{ $item['shown'] }}</span>{{ $item['suffix'] ?? '' }}
             </dd>
             <p class="sb-item-label mt-2 text-sm font-medium opacity-80" aria-hidden="true">{{ $item['label'] ?? '' }}</p>
+            @if (is_string($item['text'] ?? null) && trim($item['text']) !== '')
+                <dd class="sb-item-text block-text mt-2 text-sm leading-relaxed opacity-80">{{ $item['text'] }}</dd>
+            @endif
         </div>
     @endforeach
 </dl>

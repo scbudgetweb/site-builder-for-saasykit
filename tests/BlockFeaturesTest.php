@@ -155,7 +155,7 @@ class BlockFeaturesTest extends PageTestCase
 
     public function test_the_items_toggles_follow_the_declared_parts(): void
     {
-        $this->assertSame(['items', 'items_icon', 'items_value', 'items_label'], array_values(array_filter($this->toggleKeys(StatsBlock::class), fn (string $key): bool => str_starts_with($key, 'items'))));
+        $this->assertSame(['items', 'items_icon', 'items_value', 'items_label', 'items_text'], array_values(array_filter($this->toggleKeys(StatsBlock::class), fn (string $key): bool => str_starts_with($key, 'items'))));
         $this->assertSame(['items', 'items_title', 'items_meta', 'items_text'], array_values(array_filter($this->toggleKeys(TeamBlock::class), fn (string $key): bool => str_starts_with($key, 'items'))), 'No icon, no icon toggle.');
         $this->assertSame([], array_values(array_filter($this->toggleKeys(TabsBlock::class), fn (string $key): bool => str_starts_with($key, 'items'))), 'Tabs have no repeated items.');
     }

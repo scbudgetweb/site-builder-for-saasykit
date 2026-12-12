@@ -4,6 +4,7 @@ namespace ScBudgetWeb\SiteBuilder\Blocks\Core;
 
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -89,6 +90,7 @@ class StatsBlock extends PageBlock
                             ->default(0),
                     ]),
                     TextInput::make('label')->label(__('Label'))->required()->maxLength(80),
+                    Textarea::make('text')->label(__('Description (optional)'))->helperText(__('A sentence under the label.'))->rows(2)->maxLength(300),
                     static::iconSelect('icon', __('Icon (optional)'))
                         ->helperText(__('Shown above the number.')),
                 ])
@@ -182,6 +184,7 @@ class StatsBlock extends PageBlock
         return ItemParts::make(__('Numbers'))
             ->icon(__('Icons'))
             ->text('value', __('Number text'))
-            ->text('label', __('Label text'));
+            ->text('label', __('Label text'))
+            ->text('text', __('Description text'));
     }
 }

@@ -281,6 +281,7 @@ cat about.json | php artisan site-builder:page -
 - An image is a page upload's path (e.g. `site-builder/pages/….jpg`, as the media library lists), or `file:` and a path relative to the JSON file to upload one. Files get an upload's checks: the types and size in Website › Media › Images (JPG, PNG, WebP, AVIF or a plain SVG, up to 2 MB, as standard); no SVG for a share image. They're processed as Website › Media › Images says and join the media library. `file:` is for images only: an Audio block's `audio` is the path of a sound file already uploaded to the pages folder.
 - Problems are listed by their place in the JSON (`blocks.2.data.items.0.title: The title field is required.`), and nothing is saved, including uploaded files. It also refuses what the form would drop without a word: an unknown block type, a block a Section's column can't take, a setting that doesn't exist (often a typo), text where a number or yes/no goes, and an image that isn't an uploaded file.
 - A list (repeater) holds only the rows given: none come from its defaults, so a block that needs at least one row says so.
+- A block's setting left out gets its default, as in the editor. For a tick list (e.g. Latest posts' `show`), `[]` means none.
 - A setting that another one hides (e.g. a custom background colour when the background isn't *Custom*) is left out with a warning.
 - In code: `app(PageImport::class)->import($array, $folderForFiles, update: false, dryRun: false)` returns a `PageImportResult` (`errors`, `warnings`, `page`, `isNew`).
 

@@ -4,6 +4,7 @@ namespace ScBudgetWeb\SiteBuilder\Templates;
 
 use Illuminate\Database\QueryException;
 use Illuminate\Support\HtmlString;
+use ScBudgetWeb\SiteBuilder\Blocks\Core\ArchiveTitleBlock;
 use ScBudgetWeb\SiteBuilder\Blocks\Core\PostListBlock;
 use ScBudgetWeb\SiteBuilder\Blog\Blog;
 use ScBudgetWeb\SiteBuilder\Models\Page;
@@ -18,7 +19,7 @@ use Throwable;
  * that don't include this one), the most recently saved first. With none, the theme's standard view shows. Blog post
  * and Blog archive templates apply by category in the same way (Blog::categoryId()).
  *
- * The list of active templates is cached (a few columns each, never their blocks), so finding one costs a cache read;
+ * The list of active templates is cached (a few settings each, never their blocks), so finding one costs a cache read;
  * TemplateRenderer caches each template's HTML.
  */
 class Templates
@@ -38,7 +39,7 @@ class Templates
     /** The request attribute that hides the header and footer, set by a template's visual builder canvas. */
     public const HIDE_CHROME_ATTRIBUTE = 'site-builder.hide-chrome';
 
-    private const CACHE_KEY = 'site-builder.templates';
+    private const CACHE_KEY = 'site-builder.templates-2';
 
     private const VERSION_KEY = 'site-builder.templates-version';
 
@@ -116,7 +117,7 @@ class Templates
      * goes by the category of the post or archive being shown (Blog::categoryId()); the blog's own archive (/blog) has
      * none, so only templates for every category, or every one except some, apply there.
      *
-     * @return array{id: int, updated_at: int, settings: array<string, mixed>}|null
+     * @return array{id: int, updated_at: int, settings: array<string, mixed>, blog_title: string|null}|null
      */
     public function for(string $type, ?Page $page = null): ?array
     {
@@ -137,6 +138,7 @@ class Templates
             'updated_at' => $candidates[0]['updated_at'],
             // Cached before 1.7 without settings.
             'settings' => is_array($candidates[0]['settings'] ?? null) ? $candidates[0]['settings'] : [],
+            'blog_title' => $candidates[0]['blog_title'] ?? null,
         ] : null;
     }
 
@@ -158,7 +160,7 @@ class Templates
         }
 
         try {
-            return $this->renderer->render($template['id'], $template['updated_at'], $page);
+            return $this->renderer->render($template['id'], $template['updated_at'], $page, isWholePage: self::isBlogType($type));
         } catch (Throwable $exception) {
             report($exception);
 
@@ -175,7 +177,7 @@ class Templates
      * Every active template: id, type, where it applies, its settings and when it was saved. Cached until a template
      * changes.
      *
-     * @return array<int, array{id: int, type: string, applies_to: string, page_ids: array<int, int>, category_ids?: array<int, int>, settings?: array<string, mixed>, updated_at: int}>
+     * @return array<int, array{id: int, type: string, applies_to: string, page_ids: array<int, int>, category_ids?: array<int, int>, settings?: array<string, mixed>, blog_title?: string|null, updated_at: int}>
      */
     public function active(): array
     {
@@ -202,7 +204,7 @@ class Templates
     {
         return VersionedCache::remember(cache()->store(), self::CACHE_KEY, self::VERSION_KEY, fn (): array => Template::query()
             ->where('is_active', true)
-            ->get(['id', 'type', 'applies_to', 'page_ids', 'category_ids', 'settings', 'updated_at'])
+            ->get(['id', 'type', 'applies_to', 'page_ids', 'category_ids', 'settings', 'blocks', 'updated_at'])
             ->map(fn (Template $template): array => [
                 'id' => (int) $template->id,
                 'type' => $template->type,
@@ -210,6 +212,7 @@ class Templates
                 'page_ids' => self::ids($template->page_ids),
                 'category_ids' => self::ids($template->category_ids),
                 'settings' => is_array($template->settings) ? $template->settings : [],
+                'blog_title' => $template->type === self::BLOG_ARCHIVE ? ArchiveTitleBlock::blogTitleIn($template->previewPage()->blockList()) : null,
                 'updated_at' => (int) $template->updated_at?->getTimestamp(),
             ])
             ->all());

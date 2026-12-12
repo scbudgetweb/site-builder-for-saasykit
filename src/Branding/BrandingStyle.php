@@ -214,11 +214,12 @@ class BrandingStyle
 
     /**
      * The button style slot ("1"–"4") a stored block button style means. "auto" (and anything unknown)
-     * picks the light- or dark-background default.
+     * picks the light- or dark-background default. A select can save its numeric keys as integers (lesson 2).
      */
-    public function buttonSlot(?string $style, bool $isOnDarkBackground): string
+    public function buttonSlot(string|int|null $style, bool $isOnDarkBackground): string
     {
-        $style = self::LEGACY_BUTTON_STYLES[(string) $style] ?? $style;
+        $style = (string) $style;
+        $style = self::LEGACY_BUTTON_STYLES[$style] ?? $style;
 
         if (in_array((int) $style, self::BUTTON_SLOTS, true) && (string) (int) $style === $style) {
             return $style;
@@ -248,7 +249,7 @@ class BrandingStyle
     {
         $style = $this->settings->appValue($key);
 
-        return $this->buttonSlot(is_string($style) && $style !== BrandingField::AUTOMATIC_BUTTON_STYLE ? $style : null, $isOnDarkBackground);
+        return $this->buttonSlot((is_string($style) || is_int($style)) && $style !== BrandingField::AUTOMATIC_BUTTON_STYLE ? $style : null, $isOnDarkBackground);
     }
 
     /**

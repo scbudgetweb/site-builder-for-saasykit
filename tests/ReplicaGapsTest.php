@@ -97,4 +97,20 @@ class ReplicaGapsTest extends PageTestCase
 
         $this->assertContains('image/avif', PageBlock::IMAGE_FILE_TYPES);
     }
+
+    public function test_a_buttons_branding_style_is_used_whether_saved_as_a_number_or_text(): void
+    {
+        // On a dark background Automatic is style 2, so style 1 shows it was read.
+        foreach ([1, '1'] as $style) {
+            $this->assertStringContainsString('site-button-1', PageBlock::buttonLook(['style' => $style], isDark: true)['class']);
+        }
+
+        foreach (['auto', null, 9, ['1']] as $style) {
+            $this->assertStringContainsString('site-button-2', PageBlock::buttonLook(['style' => $style], isDark: true)['class'], 'Automatic, or not a style.');
+        }
+
+        $custom = PageBlock::buttonLook(['style' => PageBlock::CUSTOM_BUTTON_STYLE, 'bg_color' => '#000000'], isDark: true);
+        $this->assertStringNotContainsString('site-button-', $custom['class']);
+        $this->assertStringContainsString('--site-button-bg: #000000;', $custom['style']);
+    }
 }

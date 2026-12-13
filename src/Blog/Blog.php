@@ -76,11 +76,18 @@ class Blog
     }
 
     /**
-     * The archive's title: the category's name, or "Blog" for the whole blog. Null when it isn't an archive.
+     * The archive's title: the category's name, or for the whole blog the one in its template's Archive title block,
+     * then in its settings, then "Blog". Null when it isn't an archive.
      */
     public function archiveTitle(): ?string
     {
-        return $this->archive === null ? null : ($this->archive['category'] ?? __('Blog'));
+        if ($this->archive === null || $this->archive['categoryId'] !== null) {
+            return $this->archive['category'] ?? null;
+        }
+
+        $template = app(Templates::class)->for(Templates::BLOG_ARCHIVE);
+
+        return $template['blog_title'] ?? self::text($template['settings']['meta_title'] ?? null) ?? __('Blog');
     }
 
     /**

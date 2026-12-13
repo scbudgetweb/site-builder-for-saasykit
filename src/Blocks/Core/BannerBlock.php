@@ -62,6 +62,32 @@ class BannerBlock extends PageBlock
         'screen' => ['Full screen', 'min-h-[calc(100svh-4rem)] flex flex-col justify-center py-16'],
     ];
 
+    /**
+     * The heading and height of the standard page banner, so a Banner can match the site's other pages: offered in the
+     * Banner's own lists only, as apps use the lists above for their banners. Key => [label, classes].
+     */
+    public const MATCH_PAGES = 'page';
+
+    public const PAGE_HEADING = ['Same as inner page banners', 'sb-h1'];
+
+    public const PAGE_HEIGHT = ['Same as inner page banners', 'py-14 sm:py-20'];
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    private static function headingSizes(): array
+    {
+        return [...self::HEADING_SIZES, self::MATCH_PAGES => self::PAGE_HEADING];
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    private static function heights(): array
+    {
+        return [...self::HEIGHTS, self::MATCH_PAGES => self::PAGE_HEIGHT];
+    }
+
     public static function name(): string
     {
         return 'banner';
@@ -207,7 +233,8 @@ class BannerBlock extends PageBlock
                     ->schema([
                         Select::make('heading_size')
                             ->label(__('Heading size'))
-                            ->options($sizeOptions(self::HEADING_SIZES))
+                            ->hintIcon(self::HELP_ICON, __('Same as inner page banners follows Branding\'s heading size and weight, like the titles of your other pages.'))
+                            ->options($sizeOptions(self::headingSizes()))
                             ->default(static::defaultHeadingSize())
                             ->selectablePlaceholder(false),
                         Select::make('subtitle_size')
@@ -228,7 +255,7 @@ class BannerBlock extends PageBlock
                 Select::make('height')
                     ->label(__('Height'))
                     ->hintIcon(self::HELP_ICON, __('How tall the banner is. Full screen fills the visitor\'s screen below the menu.'))
-                    ->options(array_map(fn (array $height): string => __($height[0]), self::HEIGHTS))
+                    ->options(array_map(fn (array $height): string => __($height[0]), self::heights()))
                     ->default(static::defaultHeight())
                     ->selectablePlaceholder(false),
                 Select::make('align')
@@ -258,9 +285,9 @@ class BannerBlock extends PageBlock
             'imageUrl' => $imageUrl,
             'imageOverlay' => $imageUrl ? BlockAppearance::imageOverlay($data) : null,
             'imagePosition' => static::pick($data['image_position'] ?? null, Colour::IMAGE_POSITIONS, 'center'),
-            'headingClass' => self::HEADING_SIZES[static::pick($data['heading_size'] ?? null, self::HEADING_SIZES, static::defaultHeadingSize())][1],
+            'headingClass' => self::headingSizes()[static::pick($data['heading_size'] ?? null, self::headingSizes(), static::defaultHeadingSize())][1],
             'subtitleClass' => self::SUBTITLE_SIZES[static::pick($data['subtitle_size'] ?? null, self::SUBTITLE_SIZES, static::defaultSubtitleSize())][1],
-            'heightClass' => self::HEIGHTS[static::pick($data['height'] ?? null, self::HEIGHTS, static::defaultHeight())][1],
+            'heightClass' => self::heights()[static::pick($data['height'] ?? null, self::heights(), static::defaultHeight())][1],
             'cssClass' => BlockAppearance::cssClasses($data['css_class'] ?? null),
             'isLeftAligned' => ($data['align'] ?? 'center') === 'left',
             'buttons' => static::validButtons($data['buttons'] ?? null),

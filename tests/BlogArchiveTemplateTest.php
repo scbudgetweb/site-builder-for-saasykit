@@ -3,6 +3,7 @@
 namespace ScBudgetWeb\SiteBuilder\Tests;
 
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
@@ -76,7 +77,7 @@ class BlogArchiveTemplateTest extends BlogTestCase
 
         $html = (string) app(Blog::class)->renderArchive();
         $this->assertStringContainsString('<h1 class="sb-h1 section-heading">From our blog</h1>', $html);
-        $this->assertStringContainsString('The latest from Blog', $html);
+        $this->assertStringContainsString('The latest from From our blog', $html);
         $this->assertStringContainsString('Older news', $html);
     }
 
@@ -279,6 +280,23 @@ class BlogArchiveTemplateTest extends BlogTestCase
         $blog->showArchive($this->events->id, 'Events');
         $this->assertSame('Events', $blog->metaTitle(), 'A category has its own name.');
         $this->assertNull($blog->metaDescription());
+    }
+
+    public function test_one_banner_shows_the_blogs_title_or_the_categorys_name(): void
+    {
+        $blog = app(Blog::class);
+        $heading = fn (?Model $category = null): string => preg_match('/<h1[^>]*>(.*?)<\/h1>/', (string) $blog->renderArchive($category), $match) === 1 ? $match[1] : '';
+        $banner = self::block('banner', ['heading' => '{{ archive_title }}']);
+
+        $template = $this->template(['blocks' => [$banner]]);
+        $this->assertSame('Blog', $heading(), 'No title set.');
+
+        $template->update(['settings' => ['meta_title' => 'News']]);
+        $this->assertSame('News', $heading(), 'The title in the template\'s settings.');
+        $this->assertSame('Events', $heading($this->events), 'A category has its own name.');
+
+        $template->update(['blocks' => [$banner, self::block('archive_title', ['blog_title' => 'Latest news', 'level' => 'h2'])]]);
+        $this->assertSame('Latest news', $heading(), 'The Archive title block\'s comes first.');
     }
 
     public function test_the_blogs_page_uses_them(): void

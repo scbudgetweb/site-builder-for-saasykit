@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.6 - 2026-12-13
+
+**Upgrading:** run `npm run build`. If your app overrides `blocks/partials/banner-text`, compare it with the package's. `{{ archive_title }}`, and an Archive title block with no title, now show the blog's title on its own page where they said "Blog", if its template has one.
+
+### Added
+
+- Banner and Hero: a heading size and a height that match the standard page banner, following Branding's heading size and weight.
+
+### Fixed
+
+- `{{ archive_title }}` always said "Blog" on the blog's own page, whatever its title.
+
 ## 1.7.5 - 2026-12-12
 
 **Upgrading:** run `npm run build`. If your app overrides `blocks/features`, `blocks/stats`, `pages/show` or `blog/all` (theme), compare them with the package's. Three features in three columns now sit in one row on tablets; other pages look the same. Pages imported before with a tick list left out keep the empty list they were saved with: tick what you want shown.

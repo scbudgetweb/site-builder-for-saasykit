@@ -177,6 +177,19 @@ class PageRenderingTest extends PageTestCase
             ->assertDontSee('site-builder/branding/logo.png', false);
     }
 
+    public function test_a_banner_can_match_the_standard_page_banner(): void
+    {
+        $render = fn (array $data): string => view('site-builder::pages.content', ['page' => $this->page(['slug' => 'news-'.count($data), 'blocks' => [self::block('banner', ['heading' => 'News', ...$data])]])])->render();
+
+        $html = $render(['style' => 'inner', 'heading_size' => 'page', 'height' => 'page']);
+        $this->assertStringContainsString('<h1 class="sb-h1 text-sb-banner-heading">News</h1>', $html, 'The same classes as the standard banner\'s title.');
+        $this->assertStringContainsString('py-14 sm:py-20', $html);
+
+        $html = $render(['style' => 'inner']);
+        $this->assertStringContainsString('<h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight text-sb-banner-heading">News</h1>', $html, 'Other banners stay as they were.');
+        $this->assertStringContainsString('py-16 sm:py-24', $html);
+    }
+
     public function test_a_banner_can_use_its_own_image_with_an_overlay(): void
     {
         $this->page(['blocks' => [self::block('banner', [

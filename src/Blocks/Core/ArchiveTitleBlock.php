@@ -65,7 +65,7 @@ class ArchiveTitleBlock extends PageBlock
             Grid::make(['default' => 1, 'sm' => 2])->schema([
                 TextInput::make('blog_title')
                     ->label(__('The blog\'s title'))
-                    ->hintIcon(self::HELP_ICON, __('Shown on the blog\'s own page, and as its title in the browser and search results unless the template\'s settings have another. A category\'s page shows the category\'s name.'))
+                    ->hintIcon(self::HELP_ICON, __('Shown on the blog\'s own page, and as its title in the browser and search results unless the template\'s settings have another. Left blank, it\'s the title in the template\'s settings, or "Blog". A category\'s page shows the category\'s name.'))
                     ->placeholder(__('Blog'))
                     ->maxLength(150),
                 Select::make('level')
@@ -77,7 +77,7 @@ class ArchiveTitleBlock extends PageBlock
             ]),
             Textarea::make('intro')
                 ->label(__('Line under it'))
-                ->helperText(__('Optional. {{ archive_title }} shows the category\'s name, or "Blog" on the blog\'s own page.'))
+                ->helperText(__('Optional. {{ archive_title }} shows the category\'s name, or the blog\'s title on its own page.'))
                 ->rows(2)
                 ->maxLength(500),
         ];

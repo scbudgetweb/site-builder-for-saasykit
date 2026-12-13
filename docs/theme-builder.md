@@ -109,12 +109,12 @@ Its own blocks:
 
 | Block | What it shows and its settings |
 |---|---|
-| **Archive title** | The category's name on a category's page; on the blog's own page, *The blog's title* (*Blog* if blank). An optional line under it, its level (H1 as standard), alignment (centre as standard) and Design › Heading text |
+| **Archive title** | The category's name on a category's page; on the blog's own page, *The blog's title* (if blank, the title in the template's settings, then *Blog*). An optional line under it, its level (H1 as standard), alignment (centre as standard) and Design › Heading text |
 | **Post list** | The archive's posts, newest first, as cards (as Related posts'), a page at a time: *Posts per page* (12 as standard, up to 48) and *Links to more pages*, with Previous and Next and the page numbers (on phones, Previous, Next and *Page 1 of 3*). Off, only the latest show. **When empty** decides what shows when there are none |
 
-A Blog post or Blog archive template can start with a **Banner** or **Hero**. A header set to sit [over the first section](#how-the-header-behaves) then sits over it, as on a page.
+A Blog post or Blog archive template can start with a **Banner** or **Hero**. A header set to sit [over the first section](#how-the-header-behaves) then sits over it, as on a page. To match the banner on your other pages, set its background to *Same as inner page banners*, then choose the same under **Design › Layout › Height** and **Design › Text › Heading size**.
 
-Any text can show `{{ archive_title }}`: the category's name, or *Blog* on the blog's own page.
+Any text can show `{{ archive_title }}`: the category's name, or the blog's title on its own page. That's the title in the Archive title block, then the one in the template's settings, then *Blog*. So one Banner headed `{{ archive_title }}` suits the blog and every category.
 
 ### Latest posts on any page
 

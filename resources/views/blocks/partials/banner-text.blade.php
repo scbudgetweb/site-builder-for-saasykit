@@ -1,13 +1,13 @@
-{{-- The banner's text and buttons. --}}
+{{-- The banner's text and buttons. A heading that matches the standard page banner's (.sb-h1) takes its weight and line height from Branding. --}}
 <div @class(['max-w-4xl', 'mx-auto' => ! $isLeftAligned])>
     @if (filled($block['eyebrow'] ?? null))
         <p class="mb-4 text-sm font-semibold uppercase tracking-widest text-sb-banner-subtitle sm:text-base">{{ $block['eyebrow'] }}</p>
     @endif
 
     @if ($index === 0)
-        <h1 class="{{ $headingClass }} font-extrabold leading-tight text-sb-banner-heading">{{ $block['heading'] ?? '' }}</h1>
+        <h1 @class([$headingClass, 'font-extrabold leading-tight' => $headingClass !== 'sb-h1', 'text-sb-banner-heading'])>{{ $block['heading'] ?? '' }}</h1>
     @else
-        <h2 class="{{ $headingClass }} font-extrabold leading-tight text-sb-banner-heading">{{ $block['heading'] ?? '' }}</h2>
+        <h2 @class([$headingClass, 'font-extrabold leading-tight' => $headingClass !== 'sb-h1', 'text-sb-banner-heading'])>{{ $block['heading'] ?? '' }}</h2>
     @endif
 
     @if (filled($block['subtitle'] ?? null))
